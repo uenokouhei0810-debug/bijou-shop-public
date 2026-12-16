@@ -1,0 +1,892 @@
+@import "tailwindcss";
+
+/*
+ * bijou のデザインテーマ
+ * 色・フォント・余白・角丸・影・動きはすべてここに集約する。
+ * コンポーネント側には色コードや任意の値を直接書かず、ここで付けた名前を使う。
+ * 真っ白 (#fff) と真っ黒 (#000) のベタ塗りは使わない。
+ */
+@theme {
+  /* ---- 色: 地の色（生成り・ベージュ） ---- */
+  --color-kinari: #f7f2e9; /* ページの背景（生成り） */
+  --color-paper: #fcf9f3; /* カードや台紙の面（生成りより少し明るい紙の色） */
+  --color-beige: #ebe1d0; /* 区切りの帯、写真の下地 */
+  --color-sand: #d9cbb5; /* 枠線、区切り線 */
+
+  /* ---- 色: 文字 ---- */
+  --color-ink: #4a3f35; /* 本文（濃いブラウン）。生成り上でコントラスト比 約 9:1 */
+  --color-ink-soft: #685b4f; /* 補足の文字。生成り上で 約 5.9:1、ベージュ上で 約 5:1 */
+
+  /* ---- 色: アクセント（くすみカラー） ---- */
+  --color-cocoa: #5c4a3d; /* 主ボタンの面。生成りの文字を載せて 約 7.5:1 */
+  --color-clay: #8c5a48; /* リンク、英字のあしらい、フォーカスの輪。生成り上で 約 5:1 */
+  --color-rose: #cfa69b; /* 飾り専用（文字には使わない） */
+  --color-sage: #9aa88f; /* 飾り専用（文字には使わない） */
+  --color-mist: #8fa3b0; /* 飾り専用（文字には使わない） */
+
+  /* ---- 余白・大きさ ---- */
+  --spacing-gutter: 1.25rem; /* 画面左右の余白（スマートフォン） */
+  --spacing-gutter-lg: 2.5rem; /* 画面左右の余白（広い画面） */
+  --spacing-section: 4.5rem; /* セクションの上下の余白（スマートフォン） */
+  --spacing-section-lg: 7rem; /* セクションの上下の余白（広い画面） */
+  --spacing-tap: 2.75rem; /* タップする要素の最小の大きさ（44px） */
+  --spacing-header: 4rem; /* ヘッダーの高さ */
+  --spacing-menu-max: calc(100dvh - 4rem); /* スマートフォン用メニューの最大の高さ（画面 − ヘッダー） */
+  --container-page: 72rem; /* ページ本文の最大幅 */
+  --container-prose: 40rem; /* 文章を読ませる部分の最大幅 */
+
+  /* ---- 角丸 ---- */
+  --radius-photo: 1.5rem; /* 写真 */
+  --radius-card: 1.25rem; /* カード、枠 */
+
+  /* ---- 影（やわらかく、ブラウン寄り） ---- */
+  --shadow-soft: 0 8px 28px -12px rgb(92 74 61 / 0.22);
+  --shadow-lift: 0 14px 36px -14px rgb(92 74 61 / 0.3);
+
+  /*
+   * ---- 動き ----
+   * 静かで上質な動きだけを使う。動かすのは transform / opacity / clip-path だけ。
+   * 移動は 8〜24px、拡大は 1.06 まで。写真より目立たせない。
+   * アニメーションが終わったあとは、元の見た目とまったく同じになるようにする。
+   */
+
+  /* イージング（ease-* で使う） */
+  --ease-reveal: cubic-bezier(0.38, 0.005, 0.215, 1); /* ふつうの出現、色や下線の変化 */
+  --ease-photo: cubic-bezier(0.19, 1, 0.22, 1); /* 写真の拡大・ホバー（expo out） */
+  --ease-draw: cubic-bezier(0.77, 0, 0.175, 1); /* 書かれていく動き、写真の移動 */
+
+  /* トップのヒーロー（CSS だけで動き、JS を待たない。全体で 2 秒以内に終わる） */
+  --animate-intro-photo: settle 1.6s var(--ease-photo) backwards;
+  --animate-intro-logo: write 1.1s var(--ease-draw) 0.1s backwards;
+  --animate-intro-tagline: rise 0.9s var(--ease-reveal) 0.55s backwards;
+  --animate-intro-message: write-script 1.1s var(--ease-draw) 0.75s backwards;
+  --animate-intro-cta: rise 0.8s var(--ease-reveal) 1.1s backwards;
+  /* ファーストビューのスクロール誘導（細い線の中を光が下へ流れる） */
+  --animate-scroll-cue: scroll-cue 2.4s var(--ease-draw) 1.4s infinite backwards;
+
+  /*
+   * オープニング（トップを開いたとき、セッション中 1 回だけ。Opening.tsx）
+   * ロゴ → 英文の順にフェードイン。消えるのは下の「オープニング」の節の transition。
+   */
+  --animate-opening-logo: opening-in 0.9s var(--ease-reveal) 0.1s backwards;
+  --animate-opening-message: opening-in 0.9s var(--ease-reveal) 0.5s backwards;
+
+  /* 下層ページの見出し（ページを開いたとき。常に画面の上にあるので CSS だけで動かす） */
+  --animate-heading-write: write-script 1.1s var(--ease-draw) backwards;
+  --animate-heading-rise: rise 0.8s var(--ease-reveal) 0.25s backwards;
+
+  /* カート（点数のしるしの弾み、「カートに入れる」の結果） */
+  --animate-badge-pop: pop 0.5s var(--ease-photo);
+  --animate-message-in: fade-in 0.6s var(--ease-reveal);
+
+  /* スクロールで画面に入ったとき（下の [data-reveal] で使う。ずらす時間は animation-delay で足す） */
+  --animate-reveal-rise: rise-far 0.9s var(--ease-reveal) backwards;
+  --animate-reveal-fade: fade-in 1s var(--ease-reveal) backwards;
+  --animate-reveal-zoom: settle-far 1.4s var(--ease-photo) backwards;
+  --animate-reveal-write: write-script 1.2s var(--ease-draw) backwards;
+  --animate-reveal-title: rise 0.9s var(--ease-reveal) backwards;
+
+  /* ページ移動（下の ::view-transition-* で使う） */
+  --animate-page-out: fade-out 150ms var(--ease-reveal) both;
+  --animate-page-in: fade-in 450ms var(--ease-reveal) 120ms both;
+  --animate-page-rise: page-rise 650ms var(--ease-reveal) both;
+  --animate-swap-in: fade-in 400ms var(--ease-reveal) 80ms both;
+
+  /* 視差（時間ではなくスクロールの位置で進む） */
+  --animate-parallax: drift linear both;
+
+  /* カーソルのクリックのきらめき（下の「カーソル」の節で使う） */
+  --animate-cursor-sparkle: sparkle 700ms var(--ease-photo) both;
+
+  /* 枠の中でわずかに拡大した状態から等倍に落ち着く */
+  @keyframes settle {
+    from {
+      scale: 1.04;
+    }
+  }
+  @keyframes settle-far {
+    from {
+      scale: 1.06;
+    }
+  }
+  /* 左から右へ書かれていく（画像用。字形のはみ出しがないので枠どおりに切る） */
+  @keyframes write {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  /*
+   * 左から右へ書かれていく（手書き風の英字用）
+   * 字形が文字の枠からはみ出すので、外側に 0.6em の余裕を持たせて切らないようにする。
+   * 終わったあとは clip-path が外れる（fill-mode: backwards）。
+   */
+  @keyframes write-script {
+    from {
+      clip-path: inset(-0.6em calc(100% + 0.6em) -0.6em -0.6em);
+    }
+    to {
+      clip-path: inset(-0.6em);
+    }
+  }
+  /* 少し下からせり上がる */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+  @keyframes rise-far {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes scroll-cue {
+    from {
+      translate: 0 -100%;
+    }
+    60%,
+    to {
+      translate: 0 200%;
+    }
+  }
+  @keyframes opening-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+  @keyframes page-rise {
+    from {
+      translate: 0 0.625rem;
+    }
+  }
+  @keyframes pop {
+    40% {
+      scale: 1.3;
+    }
+  }
+  @keyframes drift {
+    from {
+      translate: 0 var(--parallax-distance);
+    }
+    to {
+      translate: 0 calc(var(--parallax-distance) * -1);
+    }
+  }
+  /*
+   * 小さな星がぱっと開いて 45 度回り、消える（宝石の光）
+   * 大きさと回転は全体で expo out。光は少しだけ保ってから、やわらかく消す。
+   */
+  @keyframes sparkle {
+    from {
+      opacity: 1;
+      scale: 0.3;
+      rotate: 0deg;
+    }
+    30% {
+      opacity: 1;
+      animation-timing-function: var(--ease-reveal);
+    }
+    to {
+      opacity: 0;
+      scale: 1;
+      rotate: 45deg;
+    }
+  }
+}
+
+/* フォント（実体は layout.tsx の next/font が用意する CSS 変数を参照するので inline にする） */
+@theme inline {
+  --font-sans:
+    var(--font-zen-maru), "Hiragino Maru Gothic ProN", "Hiragino Sans",
+    "Yu Gothic", "Meiryo", sans-serif;
+  --font-script: var(--font-sacramento), "Segoe Script", cursive;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-kinari font-sans text-ink;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.9;
+  }
+
+  /* キーボード操作時のフォーカス表示（全体で統一） */
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-clay;
+  }
+
+  ::selection {
+    @apply bg-beige text-ink;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * テキストリンクの下線（ヘッダー・フッター・パンくず）
+   * リンクの中の文字を <span class="link-line"> で囲む。
+   * ホバーすると下線が左から引かれ、離れると右へ抜ける。ホバーできない端末では出ない。
+   */
+  .link-line {
+    position: relative;
+  }
+  .link-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--link-line-offset, 0.15em) * -1);
+    height: 1px;
+    background-color: currentColor;
+    scale: 0 1;
+    transform-origin: right center;
+    transition: scale 450ms var(--ease-reveal);
+    pointer-events: none;
+  }
+  /* 文字と下線のあいだを広めにとる（ヘッダーのナビ） */
+  .link-line-loose {
+    --link-line-offset: 0.45em;
+  }
+  @media (hover: hover) {
+    a:hover > .link-line::after {
+      scale: 1 1;
+      transform-origin: left center;
+    }
+  }
+
+  /*
+   * スマートフォン用メニューの開閉
+   * hidden 属性で開閉したまま、@starting-style と allow-discrete でふわっと下に開く。
+   * 非対応のブラウザでは一瞬で切り替わるだけ。
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-panel {
+      transition-property: opacity, translate, display;
+      transition-duration: 500ms;
+      transition-timing-function: var(--ease-reveal);
+      transition-behavior: allow-discrete;
+    }
+    /* 閉じるときは速めに消す */
+    .menu-panel[hidden] {
+      opacity: 0;
+      translate: 0 -0.5rem;
+      transition-duration: 250ms;
+    }
+    .menu-panel li {
+      transition-property: opacity, translate;
+      transition-duration: 500ms;
+      transition-timing-function: var(--ease-reveal);
+    }
+    @starting-style {
+      .menu-panel {
+        opacity: 0;
+        translate: 0 -0.5rem;
+      }
+      .menu-panel li {
+        opacity: 0;
+        translate: 0 0.375rem;
+      }
+    }
+    /* 中のリンクは上から順に少しずつずらして出す */
+    .menu-panel ul:first-child li:nth-child(2) {
+      transition-delay: 40ms;
+    }
+    .menu-panel ul:first-child li:nth-child(3) {
+      transition-delay: 80ms;
+    }
+    .menu-panel ul:first-child li:nth-child(4) {
+      transition-delay: 120ms;
+    }
+    .menu-panel ul:first-child li:nth-child(n + 5) {
+      transition-delay: 160ms;
+    }
+    .menu-panel ul + ul li {
+      transition-delay: 160ms;
+    }
+    .menu-panel ul + ul li:nth-child(2) {
+      transition-delay: 200ms;
+    }
+    .menu-panel ul + ul li:nth-child(n + 3) {
+      transition-delay: 240ms;
+    }
+  }
+}
+
+/*
+ * ---- スクロールで画面に入ったときの出現 ----
+ * サーバーコンポーネントは data-reveal を付けるだけ。
+ *   data-reveal="up"      … フェードアップ
+ *   data-reveal="photo"   … フェードアップ + 中の写真が枠の中で 1.06 から等倍に落ち着く
+ *   data-reveal="fade"    … 不透明度だけ（ギャラリー。CSS columns の中で transform を使わない）
+ *   data-reveal="heading" … 英字は左から書かれ、日本語の見出しは少し遅れてせり上がる
+ * 隠すのは RevealObserver（JS）が data-reveal-state="pending" を付けた「画面より下の要素」だけ。
+ * JS が動かない・遅い環境や、動きを減らす設定では何も隠れない。
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* 出現待ち */
+  [data-reveal="up"][data-reveal-state="pending"],
+  [data-reveal="photo"][data-reveal-state="pending"] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  [data-reveal="fade"][data-reveal-state="pending"] {
+    opacity: 0;
+  }
+  [data-reveal="photo"][data-reveal-state="pending"] img {
+    scale: 1.06;
+  }
+  [data-reveal="heading"][data-reveal-state="pending"] [data-reveal-part="script"] {
+    clip-path: inset(-0.6em calc(100% + 0.6em) -0.6em -0.6em);
+  }
+  [data-reveal="heading"][data-reveal-state="pending"] [data-reveal-part="title"] {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  /* 画面に入った（一度出たらそのまま。終わると元の見た目に戻る） */
+  [data-reveal="up"][data-reveal-state="shown"],
+  [data-reveal="photo"][data-reveal-state="shown"] {
+    animation: var(--animate-reveal-rise);
+    animation-delay: var(--reveal-delay, 0s);
+  }
+  [data-reveal="fade"][data-reveal-state="shown"] {
+    animation: var(--animate-reveal-fade);
+    animation-delay: var(--reveal-delay, 0s);
+  }
+  [data-reveal="photo"][data-reveal-state="shown"] img {
+    animation: var(--animate-reveal-zoom);
+    animation-delay: var(--reveal-delay, 0s);
+  }
+  [data-reveal="heading"][data-reveal-state="shown"] [data-reveal-part="script"] {
+    animation: var(--animate-reveal-write);
+    animation-delay: var(--reveal-delay, 0s);
+  }
+  [data-reveal="heading"][data-reveal-state="shown"] [data-reveal-part="title"] {
+    animation: var(--animate-reveal-title);
+    animation-delay: calc(var(--reveal-delay, 0s) + 0.3s);
+  }
+
+  /* 同時に画面へ入ったものは、RevealObserver が付けた順番で 80ms ずつずらす */
+  [data-reveal-order="1"] {
+    --reveal-delay: 80ms;
+  }
+  [data-reveal-order="2"] {
+    --reveal-delay: 160ms;
+  }
+  [data-reveal-order="3"] {
+    --reveal-delay: 240ms;
+  }
+  [data-reveal-order="4"] {
+    --reveal-delay: 320ms;
+  }
+  [data-reveal-order="5"] {
+    --reveal-delay: 400ms;
+  }
+  [data-reveal-order="6"] {
+    --reveal-delay: 480ms;
+  }
+
+  /* キーボードで中にフォーカスが入ったら、出現を待たずに見せる */
+  [data-reveal][data-reveal-state="pending"]:focus-within {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal][data-reveal-state="pending"]:focus-within img {
+    scale: none;
+  }
+}
+
+/*
+ * ---- ゆるやかな視差 ----
+ * md 以上の画面で、写真がスクロールに合わせて上下にわずかにずれる（画面の中央で元の位置）。
+ * 出現の動き（transform）とは別の要素・別のプロパティ（translate）で動かす。
+ * 非対応のブラウザや動きを減らす設定では動かない。
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    [data-parallax] {
+      /* 一括指定は animation-timeline を上書きするので、先に書く */
+      animation: var(--animate-parallax);
+      animation-duration: auto;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    [data-parallax="soft"] {
+      --parallax-distance: 1.25rem;
+    }
+    [data-parallax="deep"] {
+      --parallax-distance: 1.875rem;
+    }
+  }
+}
+
+/*
+ * ---- オープニング（トップページ。Opening.tsx）----
+ * data-opening="play" の間は画面を覆い、スクロールを止め、ヒーローの動きを一時停止しておく
+ * （覆いが消えるときに、ヒーローの動きが始まる）。"leaving" で --opening-leave かけて消える。
+ */
+:root {
+  --opening-leave: 700ms; /* Opening.tsx の LEAVE_MS と合わせる */
+}
+#opening[data-opening] {
+  transition: opacity var(--opening-leave) var(--ease-reveal);
+}
+#opening[data-opening="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+}
+html:has(#opening[data-opening="play"]) {
+  overflow: hidden;
+}
+body:has(#opening[data-opening="play"]) [data-hero] * {
+  animation-play-state: paused;
+}
+
+/*
+ * ---- ページ移動（View Transitions）----
+ * 古い画面は 150ms ですばやく消え、新しい画面は 10px 下からやわらかく現れる。
+ * カテゴリの絞り込みは同じ場所での入れ替えなので、上下に動かさず重ねて切り替える。
+ */
+::view-transition-old(.page-exit),
+::view-transition-old(.page-swap-out) {
+  animation: var(--animate-page-out);
+}
+::view-transition-new(.page-enter) {
+  animation: var(--animate-page-in), var(--animate-page-rise);
+}
+::view-transition-new(.page-swap-in) {
+  animation: var(--animate-swap-in);
+}
+
+/*
+ * 商品カードの写真 → 商品詳細のメイン写真
+ * カードは 4:5 の切り抜き、詳細は元の縦横比なので、新旧の写真を枠いっぱいに object-fit: cover で
+ * 合わせ、伸び縮みしないようにする。角丸は枠側で切る。
+ */
+::view-transition-group(.product-photo) {
+  z-index: 50;
+  overflow: clip;
+  border-radius: var(--radius-photo);
+  animation-duration: 700ms;
+  animation-timing-function: var(--ease-draw);
+}
+::view-transition-old(.product-photo),
+::view-transition-new(.product-photo) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ヘッダーは動かさない（中身だけが入れ替わったと分かるように、いつも上に固定して見せる） */
+::view-transition-group(site-header) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* 遷移中もクリックやタップを下の画面に通す */
+::view-transition {
+  pointer-events: none;
+}
+
+/* 動きを減らす設定では、遷移の動きを止めてすぐに切り替える */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/*
+ * ---- カーソル「糸とビーズ」----
+ * パソコンのマウス操作のときだけ、ふつうのカーソルの代わりに、芯の珠・少し遅れて追う輪・
+ * 糸につながったビーズを出す（CustomCursor.tsx）。位置は JS が transform で動かし、
+ * 状態ごとの大きさや色はここで切り替える（動かすのは transform 系と opacity だけ）。
+ *
+ * 効くのは CustomCursor が <html> に data-cursor="on" を付けている間だけ。付けるのは
+ * 「ホバーできる細かいポインター」かつ「動きを減らす設定でない」環境で、マウスが動いたとき。
+ * JS が動かない・スマートフォン・動きを減らす設定・タッチやペンの操作では付かないので、今までどおり。
+ *
+ * レイヤーの data-state:
+ *   (なし)  … 芯の珠と輪
+ *   link    … リンク・ボタンの上。輪が 44px に広がって薄いローズで塗られ、芯の珠は消える
+ *   view    … 商品カードの上（data-cursor="view"）。輪が 88px のココアの円になり「view」と出る。
+ *             ビーズは輪の周りに並んで回る（並べるのは JS）。糸は消す
+ *   muted   … 押せないボタンの上。輪を砂色の点線にする
+ *   text    … 文字入力の上。特別なカーソルを消し、ふつうの I の字に戻す
+ * data-visible … マウスが画面の中にある / data-pressed … 押している間
+ */
+[data-cursor-layer] {
+  /* 輪の直径（px の数。34 を基準に scale で広げるので単位を付けない） */
+  --cursor-ring: 34;
+  --cursor-ring-link: 44;
+  --cursor-ring-view: 48;
+  /* 押している間の輪の倍率 */
+  --cursor-press: 0.85;
+  /* 芯の珠・ビーズ（前から順に少しずつ小さく）・きらめきの大きさ */
+  --cursor-dot: 8px;
+  --cursor-bead-1: 6px;
+  --cursor-bead-2: 5.4px;
+  --cursor-bead-3: 4.8px;
+  --cursor-bead-4: 4.2px;
+  --cursor-bead-5: 3.6px;
+  --cursor-bead-6: 3px;
+  --cursor-sparkle: 14px;
+  /* 不透明度 */
+  --cursor-ring-line-opacity: 0.6;
+  --cursor-link-fill-opacity: 0.25;
+  --cursor-view-fill-opacity: 0.9;
+  --cursor-thread-opacity: 0.4;
+  /* 時間（大きさの変化 / 色や線の切り替え / 出し入れ） */
+  --cursor-change: 600ms;
+  --cursor-switch: 300ms;
+  --cursor-fade: 400ms;
+  /* 重なり順（ヘッダーの z-40 より上） */
+  --cursor-z: 60;
+
+  display: none;
+}
+
+/*
+ * ふつうのカーソルを隠す（data-cursor="on" の間だけ）
+ * @layer の外に書いているので、Tailwind のクラス（cursor-not-allowed など）より強い。
+ * 文字入力の上だけは、ふつうの I の字に戻す。
+ */
+html[data-cursor="on"],
+html[data-cursor="on"] * {
+  cursor: none;
+}
+html[data-cursor="on"]
+  :is(
+    textarea,
+    input:not(
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="color"],
+        [type="file"],
+        [type="image"]
+      )
+  ) {
+  cursor: text;
+}
+
+/* レイヤー: 画面全体に重ね、クリックやタップは下へ通す */
+html[data-cursor="on"] [data-cursor-layer] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: var(--cursor-z);
+  pointer-events: none;
+  contain: strict;
+  opacity: 0;
+  transition: opacity var(--cursor-fade) var(--ease-reveal);
+}
+html[data-cursor="on"] [data-cursor-layer][data-visible]:not([data-state="text"]) {
+  opacity: 1;
+}
+/* 最初に出すときもふわっと出す */
+@starting-style {
+  html[data-cursor="on"] [data-cursor-layer][data-visible] {
+    opacity: 0;
+  }
+}
+
+/* 動く部品: 左上に置き、JS が transform（translate3d）で中心の位置へ動かす */
+[data-cursor-part="dot"],
+[data-cursor-part="ring"],
+[data-cursor-part="bead"],
+[data-cursor-part="sparkle"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+[data-cursor-part="dot"],
+[data-cursor-part="ring"],
+[data-cursor-part="bead"] {
+  will-change: transform;
+}
+
+/* 芯の珠 */
+[data-cursor-part="dot-body"] {
+  position: absolute;
+  top: calc(var(--cursor-dot) / -2);
+  left: calc(var(--cursor-dot) / -2);
+  width: var(--cursor-dot);
+  height: var(--cursor-dot);
+  border-radius: 50%;
+  background-color: var(--color-cocoa);
+  transition:
+    scale var(--cursor-change) var(--ease-photo),
+    opacity var(--cursor-switch) var(--ease-reveal);
+}
+[data-cursor-layer]:is([data-state="link"], [data-state="view"]) [data-cursor-part="dot-body"] {
+  scale: 0;
+  opacity: 0;
+}
+
+/* 輪（線・塗り・「view」）。大きさは 34px の輪を scale で広げる */
+[data-cursor-part="ring-body"] {
+  position: absolute;
+  top: calc(var(--cursor-ring) * -0.5px);
+  left: calc(var(--cursor-ring) * -0.5px);
+  width: calc(var(--cursor-ring) * 1px);
+  height: calc(var(--cursor-ring) * 1px);
+  scale: calc(var(--ring-scale, 1) * var(--ring-press, 1));
+  transition: scale var(--cursor-change) var(--ease-photo);
+}
+[data-cursor-layer][data-state="link"] {
+  --ring-scale: calc(var(--cursor-ring-link) / var(--cursor-ring));
+}
+[data-cursor-layer][data-state="view"] {
+  --ring-scale: calc(var(--cursor-ring-view) / var(--cursor-ring));
+}
+[data-cursor-layer][data-pressed] {
+  --ring-press: var(--cursor-press);
+}
+
+[data-cursor-part="fill-link"],
+[data-cursor-part="fill-view"] {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--cursor-switch) var(--ease-reveal);
+}
+[data-cursor-part="fill-link"] {
+  background-color: var(--color-rose);
+}
+[data-cursor-part="fill-view"] {
+  background-color: var(--color-cocoa);
+}
+[data-cursor-layer][data-state="link"] [data-cursor-part="fill-link"] {
+  opacity: var(--cursor-link-fill-opacity);
+}
+[data-cursor-layer][data-state="view"] [data-cursor-part="fill-view"] {
+  opacity: var(--cursor-view-fill-opacity);
+}
+
+/* 輪の線（拡大しても 1px のまま）。押せないボタンの上では砂色の点線に替える */
+[data-cursor-part="ring-line"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-cursor-part="ring-line"] circle {
+  fill: none;
+  stroke-width: 1px;
+  transition: opacity var(--cursor-switch) var(--ease-reveal);
+}
+[data-cursor-line="solid"] {
+  stroke: var(--color-clay);
+  opacity: var(--cursor-ring-line-opacity);
+}
+[data-cursor-line="dotted"] {
+  stroke: var(--color-sand);
+  stroke-dasharray: 1 2;
+  opacity: 0;
+}
+[data-cursor-layer]:is([data-state="link"], [data-state="view"], [data-state="muted"])
+  [data-cursor-line="solid"] {
+  opacity: 0;
+}
+[data-cursor-layer][data-state="muted"] [data-cursor-line="dotted"] {
+  opacity: 1;
+}
+
+/* 「view」の文字（輪と一緒には拡大せず、輪が広がってから少し遅れて出す） */
+[data-cursor-part="label"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--cursor-switch) var(--ease-reveal),
+    scale var(--cursor-change) var(--ease-photo);
+}
+[data-cursor-layer][data-state="view"] [data-cursor-part="label"] {
+  opacity: 1;
+  scale: 1;
+  transition-delay: 80ms;
+}
+
+/* ビーズ（前から順に少しずつ小さく、色はローズ・セージ・ミスト・サンドの繰り返し）。不透明度は JS */
+[data-cursor-part="bead-body"] {
+  position: absolute;
+  top: calc(var(--bead-size) / -2);
+  left: calc(var(--bead-size) / -2);
+  width: var(--bead-size);
+  height: var(--bead-size);
+  border-radius: 50%;
+  background-color: var(--bead-color);
+}
+[data-cursor-bead="1"] {
+  --bead-size: var(--cursor-bead-1);
+  --bead-color: var(--color-rose);
+}
+[data-cursor-bead="2"] {
+  --bead-size: var(--cursor-bead-2);
+  --bead-color: var(--color-sage);
+}
+[data-cursor-bead="3"] {
+  --bead-size: var(--cursor-bead-3);
+  --bead-color: var(--color-mist);
+}
+[data-cursor-bead="4"] {
+  --bead-size: var(--cursor-bead-4);
+  --bead-color: var(--color-sand);
+}
+[data-cursor-bead="5"] {
+  --bead-size: var(--cursor-bead-5);
+  --bead-color: var(--color-rose);
+}
+[data-cursor-bead="6"] {
+  --bead-size: var(--cursor-bead-6);
+  --bead-color: var(--color-sage);
+}
+
+/* 糸（芯の珠からビーズを通る 1 本の線）。広がり具合に応じた濃さは JS が path に付ける */
+[data-cursor-part="thread"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: var(--cursor-thread-opacity);
+  transition: opacity var(--cursor-fade) var(--ease-reveal);
+}
+[data-cursor-part="thread"] path {
+  fill: none;
+  stroke: var(--color-clay);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-cursor-layer][data-state="view"] [data-cursor-part="thread"] {
+  opacity: 0;
+}
+
+/* クリックのきらめき（JS が押した位置へ動かし、data-active を付けて 1 回だけ光らせる） */
+[data-cursor-part="sparkle"] svg {
+  position: absolute;
+  top: calc(var(--cursor-sparkle) / -2);
+  left: calc(var(--cursor-sparkle) / -2);
+  width: var(--cursor-sparkle);
+  height: var(--cursor-sparkle);
+  fill: var(--color-clay);
+  opacity: 0;
+}
+[data-cursor-part="sparkle"][data-active] svg {
+  animation: var(--animate-cursor-sparkle);
+}
+
+/*
+ * タップのきらめき（スマートフォンなど、指やペンで軽くタップした位置に ✦）
+ * カーソルとは別のレイヤーで、data-cursor="on" がなくても出る。光らせるのは JS（data-active）。
+ * 動きを減らす設定では JS が何もしないうえ、ここでも隠す。
+ */
+[data-tap-layer] {
+  --cursor-sparkle: 18px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  contain: strict;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tap-layer] {
+    display: none;
+  }
+}
+
+/* ページ移動の間も止めずに、いちばん上に出す（ヘッダーと同じやり方） */
+::view-transition-group(site-cursor),
+::view-transition-group(site-tap) {
+  z-index: 110;
+  animation: none;
+}
+::view-transition-old(site-cursor),
+::view-transition-old(site-tap) {
+  display: none;
+}
+::view-transition-new(site-cursor),
+::view-transition-new(site-tap) {
+  animation: none;
+}
+
+/* 印刷では出さない */
+@media print {
+  [data-cursor-layer],
+  [data-tap-layer] {
+    display: none !important;
+  }
+}
+
+/* 印刷するときは、出現待ちや隠れたヘッダーも含めてすべてそのまま表示する */
+@media print {
+  [data-reveal-state],
+  [data-reveal-state] [data-reveal-part] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+  }
+  /* translate は transform と同じルールに書くと圧縮で 1 つにまとめられて消えるので、分けて書く */
+  [data-reveal-part] {
+    translate: none !important;
+  }
+  [data-reveal-state] img {
+    scale: none !important;
+    animation: none !important;
+  }
+  [data-parallax],
+  [data-header] {
+    translate: none !important;
+    animation: none !important;
+  }
+}
